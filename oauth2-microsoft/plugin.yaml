@@ -1,0 +1,96 @@
+id: oauth2-microsoft
+group: auth
+name: Microsoft OAuth2
+version: 1.0.0
+api_version: 2
+sdk_version: "^3.0"
+author: Tenon
+description: Microsoft OAuth2 登录服务商插件。
+i18n:
+  zh-hans:
+    name: Microsoft OAuth2
+    description: 接入 Microsoft 身份平台 OAuth2 登录服务。
+  en:
+    name: Microsoft OAuth2
+    description: Microsoft identity platform OAuth2 sign-in provider.
+
+permissions:
+  - permission: event.subscribe
+    purpose: { zh-CN: 监听本插件配置变更并刷新 Microsoft 登录服务商定义, en: Listen for this plugin's setting changes and refresh the Microsoft provider definition }
+    effect: { zh-CN: 系统 OAuth2 核心会读取本插件注册的 Microsoft 登录入口, en: System OAuth2 Core reads the Microsoft sign-in provider registered by this plugin }
+  - permission: setting.define
+    purpose: { zh-CN: 注册 Microsoft OAuth2 配置项, en: Register Microsoft OAuth2 settings }
+    effect: { zh-CN: 系统会创建 Microsoft 插件自己的设置项, en: The system creates settings under the Microsoft plugin namespace }
+  - permission: setting.read
+    purpose: { zh-CN: 读取 Microsoft Tenant、Client ID、密钥和回调地址, en: Read Microsoft tenant, Client ID, secret, and redirect URI }
+    effect: { zh-CN: 插件会按管理员配置生成 Microsoft 登录参数, en: The plugin builds Microsoft sign-in parameters from admin settings }
+  - permission: plugin.api
+    purpose: { zh-CN: 向主系统 OAuth2 registry 暴露 Microsoft provider 定义, en: Expose the Microsoft provider definition to the system OAuth2 registry }
+    effect: { zh-CN: 主系统 OAuth2 核心可读取本插件的登录入口定义, en: The system OAuth2 core can read this plugin's sign-in provider definition }
+  - permission: frontend.component
+    purpose: { zh-CN: 注册 Microsoft OAuth2 配置入口, en: Register the Microsoft OAuth2 config entry }
+    effect: { zh-CN: 管理端会加载 Microsoft Vue3 配置页面, en: The admin UI can load the Microsoft Vue 3 config page }
+
+events:
+  - name: system.setting_changed
+    handler: on_setting_changed
+
+settings:
+  - key: tenant
+    label: Microsoft Tenant
+    description: 租户 ID，可填 common、organizations、consumers 或具体租户 ID
+    type: str
+    default: common
+    ui:
+      component: text
+      required: true
+      order: 15
+      i18n:
+        zh-hans:
+          label: Microsoft Tenant
+          hint: 租户 ID，可填 common、organizations、consumers 或具体租户 ID
+        en:
+          label: Microsoft Tenant
+          hint: Tenant ID, common, organizations, or consumers.
+  - key: client_id
+    label: Microsoft Client ID
+    description: Azure 应用注册的 Application ID
+    type: str
+    default: ''
+    ui:
+      component: text
+      required: true
+      order: 20
+  - key: client_secret
+    label: Microsoft Client Secret
+    description: Azure 应用注册的客户端密钥
+    type: str
+    default: ''
+    ui:
+      component: password
+      required: true
+      order: 30
+  - key: redirect_uri
+    label: 回调地址
+    description: Azure 应用注册的 Web 回调 URI
+    type: str
+    default: http://localhost:8000/api/oauth2/callback
+    ui:
+      component: text
+      required: true
+      order: 40
+      i18n:
+        zh-hans:
+          label: 回调地址
+          hint: Azure 应用注册的 Web 回调 URI
+        en:
+          label: Redirect URI
+          hint: Web redirect URI in the Azure app registration.
+
+config_entry:
+  name: OAuth2MicrosoftConfig
+  entry: OAuth2MicrosoftConfig.vue
+  title: Microsoft OAuth2 配置
+  icon: mdi-microsoft
+  props:
+    title: Microsoft OAuth2 配置

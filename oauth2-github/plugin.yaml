@@ -1,0 +1,80 @@
+id: oauth2-github
+group: auth
+name: GitHub OAuth2
+version: 1.0.0
+api_version: 2
+sdk_version: "^3.0"
+author: Tenon
+description: GitHub OAuth2 登录服务商插件。
+i18n:
+  zh-hans:
+    name: GitHub OAuth2
+    description: 接入 GitHub OAuth2 登录服务。
+  en:
+    name: GitHub OAuth2
+    description: GitHub OAuth2 sign-in provider.
+
+permissions:
+  - permission: event.subscribe
+    purpose: { zh-CN: 监听本插件配置变更并刷新 GitHub 登录服务商定义, en: Listen for this plugin's setting changes and refresh the GitHub provider definition }
+    effect: { zh-CN: 系统 OAuth2 核心会读取本插件注册的 GitHub 登录入口, en: System OAuth2 Core reads the GitHub sign-in provider registered by this plugin }
+  - permission: setting.define
+    purpose: { zh-CN: 注册 GitHub OAuth2 配置项, en: Register GitHub OAuth2 settings }
+    effect: { zh-CN: 系统会创建 GitHub 插件自己的设置项, en: The system creates settings under the GitHub plugin namespace }
+  - permission: setting.read
+    purpose: { zh-CN: 读取 GitHub Client ID、密钥和回调地址, en: Read GitHub Client ID, secret, and redirect URI }
+    effect: { zh-CN: 插件会按管理员配置生成 GitHub 登录参数, en: The plugin builds GitHub sign-in parameters from admin settings }
+  - permission: plugin.api
+    purpose: { zh-CN: 向主系统 OAuth2 registry 暴露 GitHub provider 定义, en: Expose the GitHub provider definition to the system OAuth2 registry }
+    effect: { zh-CN: 主系统 OAuth2 核心可读取本插件的登录入口定义, en: The system OAuth2 core can read this plugin's sign-in provider definition }
+  - permission: frontend.component
+    purpose: { zh-CN: 注册 GitHub OAuth2 配置入口, en: Register the GitHub OAuth2 config entry }
+    effect: { zh-CN: 管理端会加载 GitHub Vue3 配置页面, en: The admin UI can load the GitHub Vue 3 config page }
+
+events:
+  - name: system.setting_changed
+    handler: on_setting_changed
+
+settings:
+  - key: client_id
+    label: GitHub Client ID
+    description: GitHub OAuth App 的 Client ID
+    type: str
+    default: ''
+    ui:
+      component: text
+      required: true
+      order: 20
+  - key: client_secret
+    label: GitHub Client Secret
+    description: GitHub OAuth App 的 Client Secret
+    type: str
+    default: ''
+    ui:
+      component: password
+      required: true
+      order: 30
+  - key: redirect_uri
+    label: 回调地址
+    description: GitHub OAuth App 中的 Authorization callback URL
+    type: str
+    default: http://localhost:8000/api/oauth2/callback
+    ui:
+      component: text
+      required: true
+      order: 40
+      i18n:
+        zh-hans:
+          label: 回调地址
+          hint: GitHub OAuth App 中的 Authorization callback URL
+        en:
+          label: Redirect URI
+          hint: Authorization callback URL in GitHub OAuth App
+
+config_entry:
+  name: OAuth2GitHubConfig
+  entry: OAuth2GitHubConfig.vue
+  title: GitHub OAuth2 配置
+  icon: mdi-github
+  props:
+    title: GitHub OAuth2 配置
