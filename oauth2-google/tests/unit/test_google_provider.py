@@ -1,3 +1,4 @@
+from src.tests.plugin_modules import plugin_paths_for
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -5,8 +6,8 @@ from types import SimpleNamespace
 import yaml
 
 
-BACKEND_PATH = Path(__file__).resolve().parents[2] / 'backend' / '__init__.py'
-ROOT = Path(__file__).resolve().parents[2]
+BACKEND_PATH = plugin_paths_for(__file__).root / 'backend' / '__init__.py'
+ROOT = plugin_paths_for(__file__).root
 
 
 def _backend():
