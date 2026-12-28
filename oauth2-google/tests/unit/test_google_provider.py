@@ -1,3 +1,9 @@
+"""Google OAuth2 服务商单元测试。
+
+验证凭据缺失时的禁用行为、OIDC 端点与资料映射、清单敏感配置组件，
+以及设置变更触发重新注册。
+"""
+
 from src.tests.plugin_modules import plugin_paths_for
 import importlib.util
 from pathlib import Path
@@ -11,6 +17,7 @@ ROOT = plugin_paths_for(__file__).root
 
 
 def _backend():
+    """按文件路径加载 backend 模块，返回已执行的模块对象。"""
     spec = importlib.util.spec_from_file_location('oauth2_google_backend_for_tests', BACKEND_PATH)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -19,6 +26,7 @@ def _backend():
 
 
 def test_google_provider_is_disabled_when_credentials_are_missing():
+    """验证凭据缺失时服务商标记为未配置且不可用。"""
     backend = _backend()
     settings = SimpleNamespace(get=lambda key, default=None: {
         'client_id': '',
@@ -34,6 +42,7 @@ def test_google_provider_is_disabled_when_credentials_are_missing():
 
 
 def test_google_provider_definition_contains_oidc_endpoints_and_profile_map():
+    """验证服务商定义包含 OIDC 端点、scope 与资料字段映射。"""
     backend = _backend()
     settings = SimpleNamespace(get=lambda key, default=None: {
         'client_id': 'google-client',
@@ -55,6 +64,7 @@ def test_google_provider_definition_contains_oidc_endpoints_and_profile_map():
 
 
 def test_google_manifest_uses_password_component_for_client_secret():
+    """验证清单中 client_secret 配置使用 password 组件。"""
     manifest = yaml.safe_load((ROOT / 'plugin.yaml').read_text(encoding='utf-8'))
     settings = {item['key']: item for item in manifest['settings']}
 
@@ -62,6 +72,7 @@ def test_google_manifest_uses_password_component_for_client_secret():
 
 
 def test_google_setting_change_refreshes_provider_registration():
+    """验证自身配置变更事件触发适配器重新注册。"""
     backend = _backend()
     calls = []
     backend.register_adapter = lambda _definition: calls.append(True)
