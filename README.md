@@ -1,6 +1,6 @@
 # Tenon-OAuth2
 
-[Tenon](https://github.com/skyfsj/Tenon) 的内置 OAuth2 登录插件组，支持 GitHub、Google、Microsoft 账号登录。
+[Tenon](https://github.com/Tenon-Project/Tenon) 的内置 OAuth2 登录插件组，支持 GitHub、Google、Microsoft 账号登录。
 
 ## 包含插件
 
